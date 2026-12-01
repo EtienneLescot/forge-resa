@@ -33,6 +33,41 @@ test("[comptes/creer-un-compte] je crée un compte avec mon nom, mon adresse et 
   await expect(page).toHaveURL("/");
 });
 
+test("[comptes/lire-l-usage-de-ses-donnees-en-creant-un-compte] en ouvrant le formulaire de création, je lis que mon nom sera visible par tous et que mon adresse ne sert qu'à me connecter", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await bandeau(page).getByRole("link", { name: "Créer un compte" }).click();
+
+  const formulaire = page.getByRole("form", { name: "Créer un compte" });
+  const usage =
+    "Votre nom sera visible par tous, y compris par les visiteurs non connectés, sur chacune de vos réservations. Votre adresse e-mail sert uniquement à vous connecter : elle n'est montrée à personne.";
+  await expect(formulaire.getByText(usage)).toBeVisible();
+  await expect(formulaire.getByLabel("Votre nom")).toHaveAccessibleDescription(
+    usage,
+  );
+});
+
+test("[comptes/refuser-un-nom-avec-des-caracteres-invisibles] un nom qui contient un caractère invisible ou qui inverse le sens de l'écriture est refusé avec un message, et le compte n'est pas créé", async ({
+  page,
+}) => {
+  const camille = nouvellePersonne("Camille Martin");
+
+  for (const nom of ["Camille\u200B Martin", "\u202Enitram ellimac"]) {
+    await page.goto("/creer-un-compte");
+    const formulaire = await remplirCreation(page, { ...camille, nom });
+    await expect(formulaire.getByRole("alert")).toHaveText(
+      "Le nom ne doit contenir que des caractères visibles.",
+    );
+    await attendreVisiteur(page);
+  }
+
+  // La même adresse est encore libre : aucun compte n'a été créé.
+  await page.goto("/creer-un-compte");
+  await remplirCreation(page, camille);
+  await attendreConnexion(page, "Camille Martin");
+});
+
 test("[comptes/refuser-un-mot-de-passe-trop-court] un mot de passe de moins de 12 caractères est refusé avec un message, et le compte n'est pas créé", async ({
   page,
 }) => {
@@ -92,6 +127,9 @@ test("[comptes/refuser-une-connexion-erronee-sans-rien-reveler] un mauvais mot d
   await expect(formulaire.getByRole("alert")).toHaveText(CONNEXION_REFUSEE);
   await attendreVisiteur(page);
 
+  // Formulaire rouvert à vide : le second message est bien celui de la seconde tentative.
+  await page.goto("/connexion");
+  await expect(formulaire.getByRole("alert")).toBeEmpty();
   await remplirConnexion(page, {
     email: nouvellePersonne("Inconnu").email,
     motDePasse: dominique.motDePasse,
