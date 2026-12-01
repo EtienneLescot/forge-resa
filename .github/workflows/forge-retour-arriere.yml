@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Commit à redéployer (laisser vide pour la mise en ligne précédente)
+        description: Commit à remettre en service (laisser vide pour la version précédente)
         required: false
         default: ""
 
@@ -13,13 +13,10 @@ permissions: {}
 
 jobs:
   retour-arriere:
-    uses: EtienneLescot/forge-kit/.github/workflows/retour-arriere.yml@v0.1.1
+    uses: EtienneLescot/forge-kit/.github/workflows/retour-arriere.yml@v0.2.0
     with:
-      kit-ref: v0.1.1
+      kit-ref: v0.2.0
       version: ${{ inputs.version }}
     permissions:
       contents: read
-      actions: read
-    secrets:
-      SCW_ACCESS_KEY: ${{ secrets.SCW_ACCESS_KEY }}
-      SCW_SECRET_KEY: ${{ secrets.SCW_SECRET_KEY }}
+      deployments: write
