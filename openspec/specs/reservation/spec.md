@@ -8,30 +8,22 @@ Permettre à chacun de réserver seul une ressource sur un créneau, et de voir 
 
 ### Requirement: Réserver une ressource sur un créneau
 
-L'application SHALL permettre à une personne connectée de réserver une ressource sur un créneau défini par un jour, une heure de début et une heure de fin. La réservation MUST être faite au nom du compte connecté, sans que la personne ait à le saisir. Les jours et les heures saisis MUST être lus à l'heure de Paris. Une réservation acceptée MUST être confirmée par un message.
+L'application SHALL permettre de réserver une ressource sur un créneau défini par un jour, une heure de début et une heure de fin, au nom saisi par la personne qui réserve. Le nom MUST être renseigné. Les jours et les heures saisis MUST être lus à l'heure de Paris. Une réservation acceptée MUST être confirmée par un message.
 
 #### Scenario: Réserver un créneau
 
-- **GIVEN** je suis connecté
-- **AND** la salle Atlas est proposée à la réservation
-- **WHEN** je la réserve demain de 10 h à 11 h
+- **GIVEN** la salle Atlas est proposée à la réservation
+- **WHEN** je la réserve demain de 10 h à 11 h au nom de Camille
 - **THEN** la réservation est confirmée
-- **AND** elle apparaît dans les réservations à venir de la salle Atlas, avec le jour et les heures de début et de fin
-
-#### Scenario: Réserver sous son compte
-
-- **GIVEN** je suis connecté
-- **WHEN** je réserve la salle Atlas demain de 10 h à 11 h
-- **THEN** la réservation apparaît à mon nom, sans que je l'aie saisi
+- **AND** elle apparaît dans les réservations à venir de la salle Atlas, avec le jour, les heures de début et de fin, et le nom de Camille
 
 ### Requirement: Réservations à venir d'une ressource
 
-Chaque ressource SHALL avoir une page, ouverte à tous, y compris sans être connecté, qui affiche ses réservations dont le créneau n'est pas terminé, de la plus proche à la plus lointaine, chacune avec son jour, ses heures de début et de fin à l'heure de Paris, et le nom de la personne qui a réservé. Les réservations faites avant l'arrivée des comptes MUST rester affichées, avec le nom saisi à l'époque.
+Chaque ressource SHALL avoir une page qui affiche ses réservations dont le créneau n'est pas terminé, de la plus proche à la plus lointaine, chacune avec son jour, ses heures de début et de fin à l'heure de Paris, et le nom de la personne qui a réservé.
 
 #### Scenario: Voir les réservations à venir d'une ressource
 
 - **GIVEN** la salle Atlas a une réservation demain de 10 h à 11 h au nom de Camille
-- **AND** je ne suis pas connecté
 - **WHEN** j'ouvre la page de la salle Atlas
 - **THEN** je vois cette réservation dans ses réservations à venir, avec le jour, les heures de début et de fin, et le nom de Camille
 
@@ -56,14 +48,3 @@ L'application MUST refuser une réservation dont le début est déjà passé à 
 - **WHEN** le créneau choisi est déjà passé
 - **THEN** la réservation est refusée
 - **AND** un message explique que le créneau est déjà passé
-
-### Requirement: Réservation réservée aux personnes connectées
-
-L'application MUST refuser d'enregistrer une réservation demandée par une personne qui n'est pas connectée. À la place du formulaire de réservation, elle SHALL proposer à cette personne de se connecter ou de créer un compte.
-
-#### Scenario: Réserver sans être connecté
-
-- **GIVEN** je ne suis pas connecté
-- **WHEN** je veux réserver une ressource
-- **THEN** on me propose de me connecter ou de créer un compte
-- **AND** aucune réservation n'est enregistrée
