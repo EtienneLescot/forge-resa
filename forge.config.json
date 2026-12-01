@@ -1,5 +1,5 @@
 {
-  "curseur": "tout-automatique",
+  "curseur": "jalons",
   "tests": ["src/**/*.test.ts", "src/**/*.test.tsx", "e2e/**/*.spec.ts"],
   "code": ["src/**", "e2e/**", "drizzle/**", "migrate.mjs"],
   "migrations": ["drizzle/*.sql"],
