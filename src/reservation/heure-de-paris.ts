@@ -58,7 +58,10 @@ export function instantDeParis(jour: string, heure: string): Date | null {
   const [heures, minutes] = [Number(h[1]), Number(h[2])];
   if (heures > 23 || minutes > 59) return null;
   const murale = Date.UTC(annee, mois - 1, quantieme, heures, minutes);
-  if (new Date(murale).getUTCDate() !== quantieme) return null;
+  const date = new Date(murale);
+  if (date.getUTCMonth() !== mois - 1 || date.getUTCDate() !== quantieme) {
+    return null;
+  }
   const approche = murale - ecartAvecUtc(murale);
   return new Date(murale - ecartAvecUtc(approche));
 }
