@@ -7,7 +7,7 @@ import {
 } from "./formulaire-reservation";
 
 describe("formulaire de réservation", () => {
-  it("présente un champ libellé pour le jour, les heures et le nom", () => {
+  it("[reservation/reserver-sous-son-compte] présente un champ libellé pour le jour et les heures, sans champ pour le nom", () => {
     const html = renderToStaticMarkup(
       <FormulaireReservation
         action={() => Promise.resolve(ETAT_VIERGE)}
@@ -19,11 +19,11 @@ describe("formulaire de réservation", () => {
       ["jour", "Jour"],
       ["debut", "Heure de début"],
       ["fin", "Heure de fin"],
-      ["nom", "Votre nom"],
     ]) {
       expect(html).toContain(`<label for="${id}">${libelle}</label>`);
       expect(html).toContain(`id="${id}"`);
     }
+    expect(html).not.toContain('name="nom"');
     expect(html).toContain(">Réserver</button>");
   });
 
@@ -38,7 +38,6 @@ describe("formulaire de réservation", () => {
             jour: "2026-12-02",
             debut: "11:00",
             fin: "10:00",
-            nom: "Camille",
           },
         }}
       />,
@@ -46,7 +45,7 @@ describe("formulaire de réservation", () => {
     expect(html).toContain(
       '<p role="alert" class="refus">L&#x27;heure de fin doit être après l&#x27;heure de début.</p>',
     );
-    expect(html).toContain('value="Camille"');
+    expect(html).toContain('value="11:00"');
     expect(html).toContain('value="2026-12-02"');
   });
 

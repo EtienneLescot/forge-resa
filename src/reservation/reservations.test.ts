@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import type { CompteConnecte } from "@/auth/comptes";
 import type { Db } from "@/db/client";
-import { baseDeTest } from "@/db/test-db";
+import { reservations } from "@/db/schema";
+import { baseDeTest, compteDeTest } from "@/db/test-db";
 import {
   type DemandeDeReservation,
   MOTIFS_DE_REFUS,
-  NOM_MAX,
   reservationsAVenir,
   reserver,
 } from "./reservations";
@@ -12,22 +13,24 @@ import {
 // Le 1er décembre 2026 à 9 h, heure de Paris.
 const MAINTENANT = new Date("2026-12-01T08:00:00.000Z");
 
-const demain: DemandeDeReservation = {
-  ressourceId: "atlas",
-  jour: "2026-12-02",
-  debut: "10:00",
-  fin: "11:00",
-  nom: "Camille",
-};
-
 describe("réservation d'un créneau", () => {
   let db: Db;
+  let camille: CompteConnecte;
+  let demain: DemandeDeReservation;
 
   beforeEach(async () => {
     db = await baseDeTest();
+    camille = await compteDeTest(db, "Camille");
+    demain = {
+      ressourceId: "atlas",
+      jour: "2026-12-02",
+      debut: "10:00",
+      fin: "11:00",
+      compte: camille,
+    };
   });
 
-  it("[reservation/reserver-un-creneau] enregistre la réservation au nom saisi, à l'heure de Paris", async () => {
+  it("[reservation/reserver-un-creneau] enregistre la réservation sur le créneau, à l'heure de Paris", async () => {
     const resultat = await reserver(db, demain, MAINTENANT);
 
     expect(resultat).toMatchObject({
@@ -35,7 +38,6 @@ describe("réservation d'un créneau", () => {
       ressource: { nom: "Atlas" },
       reservation: {
         ressourceId: "atlas",
-        nom: "Camille",
         debut: new Date("2026-12-02T09:00:00.000Z"),
         fin: new Date("2026-12-02T10:00:00.000Z"),
       },
@@ -43,13 +45,21 @@ describe("réservation d'un créneau", () => {
     expect(await reservationsAVenir(db, "atlas", MAINTENANT)).toHaveLength(1);
   });
 
-  it("enlève les espaces autour du nom", async () => {
-    const resultat = await reserver(
+  it("[reservation/reserver-sous-son-compte] enregistre la réservation au nom du compte connecté, rattachée à ce compte", async () => {
+    const dominique = await compteDeTest(db, "Dominique");
+
+    await reserver(db, demain, MAINTENANT);
+    await reserver(
       db,
-      { ...demain, nom: "  Camille  " },
+      { ...demain, debut: "14:00", fin: "15:00", compte: dominique },
       MAINTENANT,
     );
-    expect(resultat).toMatchObject({ reservation: { nom: "Camille" } });
+
+    const aVenir = await reservationsAVenir(db, "atlas", MAINTENANT);
+    expect(aVenir.map((r) => [r.nom, r.compteId])).toEqual([
+      ["Camille", camille.id],
+      ["Dominique", dominique.id],
+    ]);
   });
 
   it("[reservation/voir-les-reservations-a-venir-d-une-ressource] liste les créneaux non terminés de la ressource, du plus proche au plus lointain", async () => {
@@ -65,6 +75,24 @@ describe("réservation d'un créneau", () => {
     expect(aVenir.map((r) => r.debut.toISOString())).toEqual([
       "2026-12-02T09:00:00.000Z",
       "2026-12-02T13:00:00.000Z",
+    ]);
+  });
+
+  it("[reservation/voir-les-reservations-a-venir-d-une-ressource] garde les réservations faites avant les comptes, avec leur nom saisi", async () => {
+    // Une réservation de l'intention #2 : un nom libre, aucun compte.
+    await db.insert(reservations).values({
+      ressourceId: "atlas",
+      debut: new Date("2026-12-02T07:00:00.000Z"),
+      fin: new Date("2026-12-02T08:00:00.000Z"),
+      nom: "Alex (saisi à la main)",
+    });
+    await reserver(db, demain, MAINTENANT);
+
+    const aVenir = await reservationsAVenir(db, "atlas", MAINTENANT);
+
+    expect(aVenir.map((r) => [r.nom, r.compteId])).toEqual([
+      ["Alex (saisi à la main)", null],
+      ["Camille", camille.id],
     ]);
   });
 
@@ -124,12 +152,6 @@ describe("réservation d'un créneau", () => {
   });
 
   it.each([
-    ["sans nom", { nom: "   " }, MOTIFS_DE_REFUS.nomManquant],
-    [
-      "avec un nom trop long",
-      { nom: "x".repeat(NOM_MAX + 1) },
-      MOTIFS_DE_REFUS.nomTropLong,
-    ],
     ["sans jour", { jour: "" }, MOTIFS_DE_REFUS.creneauIllisible],
     ["sans heure de fin", { fin: "" }, MOTIFS_DE_REFUS.creneauIllisible],
     [

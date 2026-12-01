@@ -2,10 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { compteConnecte } from "@/auth/session-courante";
 import { getDb } from "@/db/client";
 import { decrireCreneau } from "@/reservation/formulaire";
 import { reservationsAVenir } from "@/reservation/reservations";
 import { LIBELLES_TYPE, trouverRessource } from "@/reservation/ressources";
+import { LiensDeConnexion } from "../../bandeau";
 import { reserverCreneau } from "./actions";
 import { FormulaireReservation } from "./formulaire-reservation";
 
@@ -31,6 +33,7 @@ async function FicheRessource({ id }: { id: string }) {
   const db = getDb();
   const ressource = await trouverRessource(db, id);
   if (!ressource) notFound();
+  const compte = await compteConnecte();
   const aVenir = await reservationsAVenir(db, ressource.id, new Date());
   return (
     <>
@@ -39,11 +42,23 @@ async function FicheRessource({ id }: { id: string }) {
 
       <section aria-labelledby="titre-reserver">
         <h2 id="titre-reserver">Réserver {ressource.nom}</h2>
-        <p className="aide">Les heures sont celles de Paris.</p>
-        <FormulaireReservation
-          action={reserverCreneau.bind(null, ressource.id)}
-          titre="titre-reserver"
-        />
+        {compte ? (
+          <>
+            <p className="aide">
+              Les heures sont celles de Paris. La réservation sera faite au nom
+              de {compte.nom}.
+            </p>
+            <FormulaireReservation
+              action={reserverCreneau.bind(null, ressource.id)}
+              titre="titre-reserver"
+            />
+          </>
+        ) : (
+          <>
+            <p>Connectez-vous pour réserver {ressource.nom}.</p>
+            <LiensDeConnexion retour={`/ressources/${ressource.id}`} />
+          </>
+        )}
       </section>
 
       <section aria-labelledby="titre-a-venir">

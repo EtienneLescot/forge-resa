@@ -1,4 +1,5 @@
 import { and, asc, eq, gt } from "drizzle-orm";
+import type { CompteConnecte } from "@/auth/comptes";
 import type { Db } from "@/db/client";
 import { reservations } from "@/db/schema";
 import { instantDeParis } from "./heure-de-paris";
@@ -6,24 +7,24 @@ import { type Ressource, trouverRessource } from "./ressources";
 
 export type Reservation = typeof reservations.$inferSelect;
 
-/** Ce que la personne saisit : le jour et les heures sont ceux de Paris. */
+/**
+ * Ce que la personne connectée saisit : le jour et les heures sont ceux de Paris.
+ * Le nom n'est pas saisi : c'est celui du compte.
+ */
 export interface DemandeDeReservation {
   ressourceId: string;
   jour: string;
   debut: string;
   fin: string;
-  nom: string;
+  compte: CompteConnecte;
 }
 
 export type ResultatDeReservation =
   | { acceptee: true; reservation: Reservation; ressource: Ressource }
   | { acceptee: false; motif: string };
 
-export const NOM_MAX = 100;
-
 export const MOTIFS_DE_REFUS = {
-  nomManquant: "Indiquez le nom de la personne qui réserve.",
-  nomTropLong: `Le nom ne doit pas dépasser ${NOM_MAX} caractères.`,
+  connexionRequise: "Connectez-vous pour réserver.",
   creneauIllisible: "Indiquez un jour, une heure de début et une heure de fin.",
   creneauIncoherent: "L'heure de fin doit être après l'heure de début.",
   creneauPasse:
@@ -35,12 +36,6 @@ type Creneau = { debut: Date; fin: Date };
 
 function refus(motif: string): ResultatDeReservation {
   return { acceptee: false, motif };
-}
-
-function motifSurLeNom(nom: string): string | null {
-  if (!nom) return MOTIFS_DE_REFUS.nomManquant;
-  if (nom.length > NOM_MAX) return MOTIFS_DE_REFUS.nomTropLong;
-  return null;
 }
 
 function lireCreneau(
@@ -60,7 +55,7 @@ function lireCreneau(
 }
 
 /**
- * Réserve une ressource sur un créneau, au nom saisi.
+ * Réserve une ressource sur un créneau, au nom du compte connecté.
  * Refuse, avec un motif lisible, un créneau incohérent ou déjà passé.
  */
 export async function reserver(
@@ -68,16 +63,18 @@ export async function reserver(
   demande: DemandeDeReservation,
   maintenant: Date,
 ): Promise<ResultatDeReservation> {
-  const nom = demande.nom.trim();
-  const motif = motifSurLeNom(nom);
-  if (motif) return refus(motif);
   const creneau = lireCreneau(demande, maintenant);
   if (typeof creneau === "string") return refus(creneau);
   const ressource = await trouverRessource(db, demande.ressourceId);
   if (!ressource) return refus(MOTIFS_DE_REFUS.ressourceInconnue);
   const [reservation] = await db
     .insert(reservations)
-    .values({ ressourceId: ressource.id, ...creneau, nom })
+    .values({
+      ressourceId: ressource.id,
+      ...creneau,
+      nom: demande.compte.nom,
+      compteId: demande.compte.id,
+    })
     .returning();
   return { acceptee: true, reservation, ressource };
 }
