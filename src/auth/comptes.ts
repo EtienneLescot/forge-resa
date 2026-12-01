@@ -32,6 +32,7 @@ export const MOT_DE_PASSE_MAX = 256;
 export const MOTIFS_DE_REFUS = {
   nomManquant: "Indiquez votre nom.",
   nomTropLong: `Le nom ne doit pas dépasser ${NOM_MAX} caractères.`,
+  nomTrompeur: "Le nom ne doit contenir que des caractères visibles.",
   emailInvalide: "Indiquez une adresse e-mail valide.",
   motDePasseTropCourt: `Le mot de passe doit faire au moins ${MOT_DE_PASSE_MIN} caractères.`,
   motDePasseTropLong: `Le mot de passe ne doit pas dépasser ${MOT_DE_PASSE_MAX} caractères.`,
@@ -39,6 +40,13 @@ export const MOTIFS_DE_REFUS = {
     "Un compte existe déjà avec cette adresse e-mail. Connectez-vous.",
   connexionRefusee: "Adresse e-mail ou mot de passe incorrect.",
 } as const;
+
+/**
+ * Les caractères qui permettraient à un nom affiché d'en imiter un autre : caractères de contrôle,
+ * caractères de mise en forme invisibles (espace sans largeur, marques et contrôles de direction
+ * d'écriture), séparateurs de ligne et de paragraphe.
+ */
+const CARACTERES_TROMPEURS = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
 
 /** L'adresse telle qu'elle est enregistrée et comparée : sans espaces autour, en minuscules. */
 export function normaliserEmail(email: string): string {
@@ -65,6 +73,7 @@ function motifSurLeMotDePasse(motDePasse: string): string | null {
 function motifSurLaDemande(nom: string, email: string, motDePasse: string) {
   if (!nom) return MOTIFS_DE_REFUS.nomManquant;
   if (nom.length > NOM_MAX) return MOTIFS_DE_REFUS.nomTropLong;
+  if (CARACTERES_TROMPEURS.test(nom)) return MOTIFS_DE_REFUS.nomTrompeur;
   if (!emailPlausible(email)) return MOTIFS_DE_REFUS.emailInvalide;
   return motifSurLeMotDePasse(motDePasse);
 }

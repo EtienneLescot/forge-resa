@@ -92,6 +92,40 @@ describe("comptes", () => {
   });
 
   it.each([
+    ["un espace sans largeur", "Camille\u200B Martin"],
+    ["un contrôle qui inverse le sens de l'écriture", "\u202Enitram ellimac"],
+    ["un isolant de direction", "Camille \u2066Martin\u2069"],
+    ["une marque de direction", "Camille\u200F Martin"],
+    ["un retour à la ligne", "Camille\nMartin"],
+    ["une tabulation", "Camille\tMartin"],
+    ["un séparateur de ligne", "Camille\u2028Martin"],
+  ])(
+    "[comptes/refuser-un-nom-avec-des-caracteres-invisibles] refuse un nom qui contient %s, avec un message, sans créer de compte",
+    async (_cas, nom) => {
+      const resultat = await creerCompte(db, { ...camille, nom });
+
+      expect(resultat).toEqual({
+        cree: false,
+        motif: "Le nom ne doit contenir que des caractères visibles.",
+      });
+      expect(await db.select().from(comptes)).toEqual([]);
+    },
+  );
+
+  it.each([
+    ["accentué", "Éloïse Côté-Müller"],
+    [
+      "avec une apostrophe et une espace insécable",
+      "Jean-Noël d'Arc\u00A0Durand",
+    ],
+    ["avec des signes diacritiques combinés", "Zoe\u0301 Martin"],
+    ["dans une autre écriture", "李小龍"],
+  ])("accepte un nom %s", async (_cas, nom) => {
+    const resultat = await creerCompte(db, { ...camille, nom });
+    expect(resultat).toMatchObject({ cree: true, compte: { nom } });
+  });
+
+  it.each([
     ["sans nom", { nom: "  " }, MOTIFS_DE_REFUS.nomManquant],
     [
       "avec un nom trop long",

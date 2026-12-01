@@ -11,6 +11,10 @@ type ActionDeCompte = (
 /** « creation » pour créer un compte, « connexion » pour se connecter. */
 export type Mode = "creation" | "connexion";
 
+/** Ce que la personne doit savoir de l'usage de ses données avant de créer son compte. */
+export const USAGE_DES_DONNEES =
+  "Votre nom sera visible par tous, y compris par les visiteurs non connectés, sur chacune de vos réservations. Votre adresse e-mail sert uniquement à vous connecter : elle n'est montrée à personne.";
+
 const BOUTONS: Record<Mode, { libelle: string; enCours: string }> = {
   creation: { libelle: "Créer mon compte", enCours: "Création en cours…" },
   connexion: { libelle: "Se connecter", enCours: "Connexion en cours…" },
@@ -63,18 +67,24 @@ export function ChampsDeCompte({
     <>
       <input type="hidden" name="retour" value={retour} />
       {creation && (
-        <p className="champ">
-          <label htmlFor="nom">Votre nom</label>
-          <input
-            id="nom"
-            name="nom"
-            type="text"
-            required
-            maxLength={100}
-            autoComplete="name"
-            defaultValue={valeurs?.nom}
-          />
-        </p>
+        <>
+          <p id="usage-des-donnees" className="aide">
+            {USAGE_DES_DONNEES}
+          </p>
+          <p className="champ">
+            <label htmlFor="nom">Votre nom</label>
+            <input
+              id="nom"
+              name="nom"
+              type="text"
+              required
+              maxLength={100}
+              autoComplete="name"
+              aria-describedby="usage-des-donnees"
+              defaultValue={valeurs?.nom}
+            />
+          </p>
+        </>
       )}
       <p className="champ">
         <label htmlFor="email">Adresse e-mail</label>

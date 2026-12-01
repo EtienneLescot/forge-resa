@@ -1,7 +1,11 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ETAT_VIERGE } from "./etat-du-compte";
-import { ChampsDeCompte, FormulaireDeCompte } from "./formulaire-de-compte";
+import {
+  ChampsDeCompte,
+  FormulaireDeCompte,
+  USAGE_DES_DONNEES,
+} from "./formulaire-de-compte";
 
 describe("formulaire de compte", () => {
   it("présente, pour créer un compte, le nom, l'adresse et un nouveau mot de passe avec son aide", () => {
@@ -24,6 +28,38 @@ describe("formulaire de compte", () => {
     expect(html).not.toContain("minLength");
     expect(html).toContain('name="retour" value="/ressources/atlas"');
     expect(html).toContain(">Créer mon compte</button>");
+  });
+
+  it("[comptes/lire-l-usage-de-ses-donnees-en-creant-un-compte] dit, avant l'envoi, que le nom sera visible par tous et que l'adresse ne sert qu'à se connecter", () => {
+    const creation = renderToStaticMarkup(
+      <ChampsDeCompte
+        mode="creation"
+        etat={ETAT_VIERGE}
+        enCours={false}
+        retour="/"
+      />,
+    );
+    const connexion = renderToStaticMarkup(
+      <ChampsDeCompte
+        mode="connexion"
+        etat={ETAT_VIERGE}
+        enCours={false}
+        retour="/"
+      />,
+    );
+
+    expect(USAGE_DES_DONNEES).toContain(
+      "Votre nom sera visible par tous, y compris par les visiteurs non connectés, sur chacune de vos réservations.",
+    );
+    expect(USAGE_DES_DONNEES).toContain(
+      "Votre adresse e-mail sert uniquement à vous connecter",
+    );
+    expect(creation).toContain('<p id="usage-des-donnees" class="aide">');
+    expect(creation.indexOf("usage-des-donnees")).toBeLessThan(
+      creation.indexOf("<button"),
+    );
+    expect(creation).toContain('aria-describedby="usage-des-donnees"');
+    expect(connexion).not.toContain("usage-des-donnees");
   });
 
   it("présente, pour se connecter, l'adresse et le mot de passe actuel, sans le nom", () => {
