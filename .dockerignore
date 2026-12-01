@@ -1,0 +1,16 @@
+node_modules
+.next
+.git
+.github
+.claude
+.agents
+.rulesync
+.forge
+.forge-kit
+coverage
+test-results
+playwright-report
+preuves
+openspec
+e2e
+*.md
