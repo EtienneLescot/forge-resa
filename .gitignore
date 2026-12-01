@@ -9,3 +9,10 @@ playwright-report/
 *.log
 .DS_Store
 .forge/
+next-env.d.ts
+*.tsbuildinfo
+/out/
+/build/
+preuves/
+e2e-results.json
+.forge-kit/
