@@ -15,9 +15,9 @@ concurrency:
 
 jobs:
   socle:
-    uses: EtienneLescot/forge-kit/.github/workflows/socle.yml@v0.1.0
+    uses: EtienneLescot/forge-kit/.github/workflows/socle.yml@v0.1.1
     with:
-      kit-ref: v0.1.0
+      kit-ref: v0.1.1
     permissions:
       contents: read
       actions: read
@@ -27,9 +27,9 @@ jobs:
 
   preview:
     if: github.event_name == 'pull_request'
-    uses: EtienneLescot/forge-kit/.github/workflows/preview.yml@v0.1.0
+    uses: EtienneLescot/forge-kit/.github/workflows/preview.yml@v0.1.1
     with:
-      kit-ref: v0.1.0
+      kit-ref: v0.1.1
     permissions:
       contents: read
     secrets:
@@ -40,9 +40,9 @@ jobs:
   dossier:
     if: always() && github.event_name == 'pull_request'
     needs: [socle, preview]
-    uses: EtienneLescot/forge-kit/.github/workflows/dossier.yml@v0.1.0
+    uses: EtienneLescot/forge-kit/.github/workflows/dossier.yml@v0.1.1
     with:
-      kit-ref: v0.1.0
+      kit-ref: v0.1.1
       preview-url: ${{ needs.preview.outputs.url }}
     permissions:
       contents: read

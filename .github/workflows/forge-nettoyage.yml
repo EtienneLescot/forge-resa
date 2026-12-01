@@ -9,9 +9,9 @@ permissions: {}
 
 jobs:
   nettoyage:
-    uses: EtienneLescot/forge-kit/.github/workflows/nettoyage.yml@v0.1.0
+    uses: EtienneLescot/forge-kit/.github/workflows/nettoyage.yml@v0.1.1
     with:
-      kit-ref: v0.1.0
+      kit-ref: v0.1.1
     permissions:
       contents: read
     secrets:
