@@ -3,6 +3,8 @@
   --texte: #1a1a1a;
   --accent: #1d4ed8;
   --discret: #5b5b5b;
+  --refus: #b3261e;
+  --confirmation: #1b6b2f;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -11,6 +13,8 @@
     --texte: #ececec;
     --accent: #8ab4ff;
     --discret: #a8a8a8;
+    --refus: #ffb4ab;
+    --confirmation: #8fdc9f;
   }
 }
 
@@ -39,4 +43,64 @@ main {
 
 a {
   color: var(--accent);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid var(--discret);
+}
+
+.type,
+.aide {
+  color: var(--discret);
+}
+
+.champ {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-width: 20rem;
+}
+
+input,
+button {
+  font: inherit;
+  padding: 0.4rem 0.6rem;
+}
+
+button {
+  color: var(--fond);
+  background: var(--accent);
+  border: none;
+  border-radius: 0.25rem;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.refus:not(:empty) {
+  padding: 0.5rem 0.75rem;
+  color: var(--refus);
+  border-left: 4px solid var(--refus);
+}
+
+.confirmation:not(:empty) {
+  padding: 0.5rem 0.75rem;
+  color: var(--confirmation);
+  border-left: 4px solid var(--confirmation);
 }
