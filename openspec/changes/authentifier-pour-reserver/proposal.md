@@ -15,6 +15,8 @@ Aujourd'hui, n'importe qui peut réserver au nom de n'importe qui : il suffit de
 - **BREAKING** : réserver demande d'être connecté. Le champ « Votre nom » disparaît du formulaire : la réservation est faite au nom du compte connecté.
 - Une personne non connectée qui veut réserver se voit proposer de se connecter ou de créer un compte.
 - La liste des ressources et les réservations à venir restent visibles par tous, y compris les réservations faites avant ce changement à un nom libre.
+- Le formulaire de création de compte indique que le nom sera visible par tous sur les réservations, et que l'adresse e-mail sert uniquement à se connecter.
+- Un nom qui contient des caractères invisibles ou qui inversent le sens de l'écriture est refusé, pour qu'un nom affiché ne puisse pas en imiter un autre.
 - Les mots de passe ne sont jamais conservés en clair, et la session tient dans un cookie inaccessible au JavaScript de la page et protégé contre les requêtes intersites.
 
 ## Capabilities

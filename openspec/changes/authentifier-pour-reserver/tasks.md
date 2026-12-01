@@ -27,9 +27,16 @@
 - [ ] 4.3 Vérifier par un test E2E [comptes/se-deconnecter] qu'après la déconnexion la réservation n'est plus proposée
 - [ ] 4.4 Adapter les tests E2E [reservation/refuser-un-creneau-incoherent] et [reservation/refuser-un-creneau-passe] à une personne connectée
 
-## 5. Vérification
+## 5. Suites de la séance de questions d'experts
 
-- [ ] 5.1 `npm run verifier` et `npm run e2e` sont verts
+- [ ] 5.1 Afficher la mention d'information sur le formulaire de création de compte, et la vérifier par des tests unitaire et E2E [comptes/lire-l-usage-de-ses-donnees-en-creant-un-compte]
+- [ ] 5.2 Refuser un nom trompeur, et le vérifier par des tests unitaire et E2E [comptes/refuser-un-nom-avec-des-caracteres-invisibles]
+- [ ] 5.3 Vérifier par un test E2E permanent que trois personnes connectées ou non ne voient jamais la session d'une autre [comptes/se-connecter]
+- [ ] 5.4 Vérifier par un test E2E permanent tout le parcours au clavier seul, de la création du compte à la déconnexion en passant par une réservation [comptes/creer-un-compte]
+
+## 6. Vérification
+
+- [ ] 6.1 `npm run verifier` et `npm run e2e` sont verts
 
 ## Workflow follow-up
 

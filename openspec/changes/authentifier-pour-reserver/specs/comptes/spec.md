@@ -15,6 +15,28 @@ L'application SHALL permettre de créer un compte avec un nom, une adresse e-mai
 - **THEN** je suis connecté
 - **AND** mon nom s'affiche
 
+### Requirement: Informer de l'usage des données à la création du compte
+
+Le formulaire de création de compte SHALL indiquer, avant l'envoi, que le nom sera affiché à tous, y compris aux visiteurs non connectés, sur chaque réservation, et que l'adresse e-mail sert uniquement à se connecter et n'est montrée à personne.
+
+#### Scenario: Lire l'usage de ses données en créant un compte
+
+- **GIVEN** je n'ai pas de compte
+- **WHEN** j'ouvre le formulaire de création de compte
+- **THEN** je lis que mon nom sera visible par tous sur mes réservations
+- **AND** je lis que mon adresse e-mail sert uniquement à me connecter
+
+### Requirement: Refuser un nom trompeur
+
+L'application MUST refuser de créer un compte dont le nom contient un caractère invisible, un caractère de contrôle ou un caractère qui change le sens de l'écriture, pour qu'un nom affiché ne puisse pas en imiter un autre. Elle SHALL afficher un message qui explique pourquoi, et MUST ne créer aucun compte.
+
+#### Scenario: Refuser un nom avec des caractères invisibles
+
+- **GIVEN** je crée un compte
+- **WHEN** mon nom contient un caractère invisible ou qui inverse le sens de l'écriture
+- **THEN** le compte n'est pas créé
+- **AND** un message explique que le nom ne doit contenir que des caractères visibles
+
 ### Requirement: Refuser un mot de passe trop court
 
 L'application MUST refuser de créer un compte dont le mot de passe fait moins de 12 caractères. Elle SHALL afficher un message qui explique pourquoi, et MUST ne créer aucun compte.

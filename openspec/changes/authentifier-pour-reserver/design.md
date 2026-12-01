@@ -63,6 +63,14 @@ Contraintes du socle : Next.js 16 avec Cache Components (toute lecture de la req
 - Sur la page d'une ressource, une personne non connectée voit, à la place du formulaire, « Connectez-vous pour réserver <ressource>. » avec les deux liens. Après la connexion ou la création du compte, elle revient sur la page de la ressource. L'adresse de retour n'accepte qu'un chemin de l'application, pour qu'un lien piégé ne puisse pas renvoyer vers un autre site.
 - Après la déconnexion, la page courante est rafraîchie : le formulaire de réservation laisse la place à la proposition de connexion.
 
+### Suites de la séance de questions d'experts
+
+Ajoutées à la demande de l'opérateur après la séance du 01/12/2026, qui est consignée dans le journal de la PR :
+
+- Le formulaire de création de compte affiche une mention : le nom sera visible par tous, y compris des visiteurs, sur chaque réservation ; l'adresse e-mail sert uniquement à se connecter et n'est montrée à personne.
+- Un nom qui contient un caractère de contrôle, un caractère de mise en forme invisible (espace sans largeur, marques et contrôles de direction d'écriture) ou un séparateur de ligne ou de paragraphe est refusé. Les lettres accentuées, les espaces ordinaires et les signes diacritiques restent acceptés. Le même message sert pour tous ces cas.
+- Deux tests E2E permanents, sans nouveau scénario : trois personnes ouvrent les mêmes pages en même temps et ne voient jamais la session d'une autre ; une personne fait tout le parcours au clavier seul. Ils sont rangés dans un fichier joué avant les autres, pour que les vidéos de démonstration du dossier restent celles des scénarios principaux.
+
 ### Tests
 
 - Tests unitaires sur PGlite pour les mots de passe, les comptes, les sessions, les actions et la réservation.
