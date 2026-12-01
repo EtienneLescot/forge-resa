@@ -1,7 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
 // En CI, les scénarios sont joués sur la preview (BASE_URL). Sur le poste, sur un serveur local
-// branché à une base PGlite en mémoire.
+// branché à une base PGlite en mémoire. Les deux serveurs ne sont jamais réutilisés : un port déjà
+// pris fait échouer la commande, plutôt que de migrer une base qui n'est pas celle des tests.
 const baseURL = process.env.BASE_URL;
 const local = !baseURL;
 
@@ -21,17 +22,17 @@ export default defineConfig({
     ? [
         {
           command: "npm run db:local",
-          port: 5433,
-          reuseExistingServer: true,
+          port: 5499,
+          reuseExistingServer: false,
         },
         {
           command: "npm run db:migrate && npx next dev --port 3100",
           url: "http://localhost:3100/api/sante",
-          reuseExistingServer: true,
+          reuseExistingServer: false,
           timeout: 120_000,
           env: {
             DATABASE_URL:
-              "postgres://postgres:postgres@localhost:5433/postgres?sslmode=disable",
+              "postgres://postgres:postgres@localhost:5499/postgres?sslmode=disable",
           },
         },
       ]
