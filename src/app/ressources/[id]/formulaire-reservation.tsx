@@ -68,18 +68,6 @@ export function ChampsDeReservation({
           defaultValue={valeurs?.fin}
         />
       </p>
-      <p className="champ">
-        <label htmlFor="nom">Votre nom</label>
-        <input
-          id="nom"
-          name="nom"
-          type="text"
-          required
-          maxLength={100}
-          autoComplete="name"
-          defaultValue={valeurs?.nom}
-        />
-      </p>
       <p>
         <button type="submit" disabled={enCours}>
           {enCours ? "Réservation en cours…" : "Réserver"}

@@ -104,3 +104,28 @@ button:disabled {
   color: var(--confirmation);
   border-left: 4px solid var(--confirmation);
 }
+
+.bandeau {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1rem;
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 0.75rem 1rem 0;
+}
+
+.bandeau p,
+.bandeau form {
+  margin: 0;
+}
+
+.liens-de-connexion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

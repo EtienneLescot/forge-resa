@@ -1,3 +1,4 @@
+import type { CompteConnecte } from "@/auth/comptes";
 import type { Db } from "@/db/client";
 import type { EtatDuFormulaire, ValeursSaisies } from "./etat-du-formulaire";
 import { formaterHeure, formaterJour } from "./heure-de-paris";
@@ -18,19 +19,18 @@ export function lireValeurs(formData: FormData): ValeursSaisies {
     jour: champ(formData, "jour"),
     debut: champ(formData, "debut"),
     fin: champ(formData, "fin"),
-    nom: champ(formData, "nom"),
   };
 }
 
-/** Traite le formulaire de réservation d'une ressource et donne l'état à afficher. */
+/** Traite le formulaire de réservation d'une ressource, au nom du compte connecté, et donne l'état à afficher. */
 export async function traiterDemande(
   db: Db,
-  ressourceId: string,
+  demande: { ressourceId: string; compte: CompteConnecte },
   formData: FormData,
   maintenant: Date,
 ): Promise<EtatDuFormulaire> {
   const valeurs = lireValeurs(formData);
-  const resultat = await reserver(db, { ressourceId, ...valeurs }, maintenant);
+  const resultat = await reserver(db, { ...demande, ...valeurs }, maintenant);
   if (!resultat.acceptee) {
     return { statut: "refusee", message: resultat.motif, valeurs };
   }

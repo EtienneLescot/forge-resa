@@ -15,6 +15,13 @@
       "when": 1796118542321,
       "tag": "0001_ressources-de-depart",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796123344675,
+      "tag": "0002_comptes-et-sessions",
+      "breakpoints": true
     }
   ]
 }

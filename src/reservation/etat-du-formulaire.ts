@@ -6,7 +6,6 @@ export interface ValeursSaisies {
   jour: string;
   debut: string;
   fin: string;
-  nom: string;
 }
 
 export type EtatDuFormulaire =

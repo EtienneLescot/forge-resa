@@ -8,6 +8,7 @@ import {
   pgTable,
   text,
   timestamp,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 
 export const TYPES_RESSOURCE = ["salle", "materiel"] as const;
@@ -23,7 +24,36 @@ export const ressources = pgTable(
   (t) => [check("type_connu", sql`${t.type} in ('salle', 'materiel')`)],
 );
 
-/** Une réservation d'une ressource sur un créneau, au nom d'une personne. */
+/**
+ * Le compte d'une personne. L'adresse est enregistrée en minuscules, et le mot de passe
+ * seulement sous forme d'empreinte (voir src/auth/mots-de-passe.ts).
+ */
+export const comptes = pgTable(
+  "comptes",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    nom: text("nom").notNull(),
+    email: text("email").notNull(),
+    empreinteMotDePasse: text("empreinte_mot_de_passe").notNull(),
+    creeLe: timestamp("cree_le", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("comptes_email").on(t.email)],
+);
+
+/** Une session ouverte. Son identifiant est l'empreinte du jeton remis au navigateur, jamais le jeton. */
+export const sessions = pgTable("sessions", {
+  id: text("id").primaryKey(),
+  compteId: integer("compte_id")
+    .notNull()
+    .references(() => comptes.id, { onDelete: "cascade" }),
+  expireLe: timestamp("expire_le", { withTimezone: true }).notNull(),
+  creeLe: timestamp("cree_le", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
+ * Une réservation d'une ressource sur un créneau, au nom d'une personne.
+ * Les réservations faites avant l'arrivée des comptes n'ont pas de compte : leur nom a été saisi.
+ */
 export const reservations = pgTable(
   "reservations",
   {
@@ -34,6 +64,7 @@ export const reservations = pgTable(
     debut: timestamp("debut", { withTimezone: true }).notNull(),
     fin: timestamp("fin", { withTimezone: true }).notNull(),
     nom: text("nom").notNull(),
+    compteId: integer("compte_id").references(() => comptes.id),
     creeLe: timestamp("cree_le", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [

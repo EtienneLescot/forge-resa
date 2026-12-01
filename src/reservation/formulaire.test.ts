@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { baseDeTest } from "@/db/test-db";
+import { baseDeTest, compteDeTest } from "@/db/test-db";
 import { decrireCreneau, lireValeurs, traiterDemande } from "./formulaire";
 import { MOTIFS_DE_REFUS } from "./reservations";
 
@@ -17,16 +17,16 @@ const saisie = {
   jour: "2026-12-02",
   debut: "10:00",
   fin: "11:00",
-  nom: "Camille",
 };
 
 describe("formulaire de réservation", () => {
-  it("confirme une réservation acceptée avec la ressource, le créneau et le nom", async () => {
+  it("confirme une réservation acceptée avec la ressource, le créneau et le nom du compte", async () => {
     const db = await baseDeTest();
+    const compte = await compteDeTest(db, "Camille");
     const etat = await traiterDemande(
       db,
-      "atlas",
-      formulaire(saisie),
+      { ressourceId: "atlas", compte },
+      formulaire({ ...saisie, nom: "Quelqu'un d'autre" }),
       MAINTENANT,
     );
     expect(etat).toEqual({
@@ -38,10 +38,11 @@ describe("formulaire de réservation", () => {
 
   it("renvoie le motif du refus et les valeurs saisies", async () => {
     const db = await baseDeTest();
+    const compte = await compteDeTest(db);
     const valeurs = { ...saisie, debut: "11:00", fin: "10:00" };
     const etat = await traiterDemande(
       db,
-      "atlas",
+      { ressourceId: "atlas", compte },
       formulaire(valeurs),
       MAINTENANT,
     );
@@ -54,12 +55,11 @@ describe("formulaire de réservation", () => {
 
   it("lit un champ absent ou qui n'est pas du texte comme vide", () => {
     const formData = formulaire({ jour: "2026-12-02" });
-    formData.set("nom", new Blob(["Camille"]));
+    formData.set("fin", new Blob(["11:00"]));
     expect(lireValeurs(formData)).toEqual({
       jour: "2026-12-02",
       debut: "",
       fin: "",
-      nom: "",
     });
   });
 
