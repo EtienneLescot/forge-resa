@@ -133,7 +133,7 @@ describe("actions de compte", () => {
         formulaire({
           email: "camille@exemple.fr",
           motDePasse: MOT_DE_PASSE,
-          retour: "https://piege.exemple/",
+          retour: "/.//piege.exemple/",
         }),
       ),
     );

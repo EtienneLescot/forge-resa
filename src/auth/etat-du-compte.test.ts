@@ -22,6 +22,11 @@ describe("adresse de retour après la connexion", () => {
     ["en JavaScript", "javascript:alert(1)"],
     ["relative", "ressources/atlas"],
     ["illisible", "//[piege"],
+    // Des chemins qui, une fois nettoyés, deviennent « //piege.exemple » : un autre site.
+    ["qui mène ailleurs une fois nettoyée (/.//)", "/.//piege.exemple/"],
+    ["qui mène ailleurs une fois nettoyée (/%2e//)", "/%2e//piege.exemple/"],
+    ["qui mène ailleurs une fois nettoyée (/a/..//)", "/a/..//piege.exemple/"],
+    ["qui mène ailleurs une fois nettoyée (/./\\)", "/./\\piege.exemple/"],
   ])("renvoie à l'accueil une adresse %s", (_cas, valeur) => {
     expect(adresseDeRetour(valeur)).toBe("/");
   });

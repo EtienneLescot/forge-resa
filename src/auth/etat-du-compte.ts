@@ -13,17 +13,25 @@ export type EtatDuCompte =
 
 export const ETAT_VIERGE: EtatDuCompte = { statut: "vierge" };
 
+const BASE = "https://application.invalid";
+
+/** Vrai si l'adresse, lue depuis une page de l'application, reste dans l'application. */
+function resteDansLApplication(adresse: string): boolean {
+  return new URL(adresse, BASE).origin === BASE;
+}
+
 /**
  * L'adresse où revenir après la connexion : un chemin de l'application, jamais un autre site.
- * Tout ce qui sort de l'application, ou ne se lit pas, renvoie à l'accueil.
+ * Tout ce qui sort de l'application, ou ne se lit pas, renvoie à l'accueil. Le chemin est
+ * vérifié avant et après nettoyage : « /.//site » devient « //site », qui mène à un autre site.
  */
 export function adresseDeRetour(valeur: string | undefined | null): string {
   if (!valeur?.startsWith("/")) return "/";
-  const base = "https://application.invalid";
   try {
-    const url = new URL(valeur, base);
-    if (url.origin !== base) return "/";
-    return `${url.pathname}${url.search}${url.hash}`;
+    if (!resteDansLApplication(valeur)) return "/";
+    const url = new URL(valeur, BASE);
+    const chemin = `${url.pathname}${url.search}${url.hash}`;
+    return resteDansLApplication(chemin) ? chemin : "/";
   } catch {
     return "/";
   }
