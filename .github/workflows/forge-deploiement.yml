@@ -10,9 +10,9 @@ permissions: {}
 
 jobs:
   deploiement:
-    uses: EtienneLescot/forge-kit/.github/workflows/deploiement.yml@v0.2.1
+    uses: EtienneLescot/forge-kit/.github/workflows/deploiement.yml@v0.2.3
     with:
-      kit-ref: v0.2.1
+      kit-ref: v0.2.3
     permissions:
       contents: read
       deployments: write
