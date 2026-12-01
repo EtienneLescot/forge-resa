@@ -21,6 +21,7 @@ describe("adresse de retour après la connexion", () => {
     ["avec une barre inverse vers un autre site", "/\\piege.exemple/"],
     ["en JavaScript", "javascript:alert(1)"],
     ["relative", "ressources/atlas"],
+    ["illisible", "//[piege"],
   ])("renvoie à l'accueil une adresse %s", (_cas, valeur) => {
     expect(adresseDeRetour(valeur)).toBe("/");
   });

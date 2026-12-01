@@ -196,6 +196,24 @@ describe("actions de compte", () => {
     expect(refresh).toHaveBeenCalledOnce();
   });
 
+  it("[comptes/se-connecter] reconnaît la personne connectée à chaque requête suivante, et personne sans cookie", async () => {
+    const { compteConnecte } = await import("./session-courante");
+    expect(await compteConnecte()).toBeNull();
+    const { creerUnCompte } = await import("./actions");
+    await redirectionDe(
+      creerUnCompte(
+        ETAT_VIERGE,
+        formulaire({
+          nom: "Camille",
+          email: "camille@exemple.fr",
+          motDePasse: MOT_DE_PASSE,
+        }),
+      ),
+    );
+
+    expect(await compteConnecte()).toMatchObject({ nom: "Camille" });
+  });
+
   it("déconnecte sans erreur une personne qui n'avait pas de session", async () => {
     const { seDeconnecter } = await import("./actions");
     await seDeconnecter();
