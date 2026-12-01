@@ -1,5 +1,5 @@
-// Applique les migrations de ./drizzle. Lancé par la CI avant chaque déploiement,
-// avec la clé de la CI : l'application, elle, n'a pas le droit de modifier le schéma.
+// Applique les migrations de ./drizzle. Lancé avant chaque mise en service :
+// sur la preview en CI, et par l'agent du poste (npx forge local).
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import pg from "pg";
