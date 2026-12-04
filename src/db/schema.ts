@@ -53,6 +53,9 @@ export const sessions = pgTable("sessions", {
 /**
  * Une réservation d'une ressource sur un créneau, au nom d'une personne.
  * Les réservations faites avant l'arrivée des comptes n'ont pas de compte : leur nom a été saisi.
+ * Deux réservations de la même ressource ne peuvent plus se chevaucher : la base le vérifie à chaque
+ * enregistrement, par un déclencheur que Drizzle ne décrit pas (migration 0003). Les chevauchements
+ * enregistrés avant cette règle sont conservés.
  */
 export const reservations = pgTable(
   "reservations",

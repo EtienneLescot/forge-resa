@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { compteConnecte } from "@/auth/session-courante";
 import { getDb } from "@/db/client";
-import { decrireCreneau } from "@/reservation/formulaire";
+import { decrireCreneau } from "@/reservation/heure-de-paris";
 import { reservationsAVenir } from "@/reservation/reservations";
 import { LIBELLES_TYPE, trouverRessource } from "@/reservation/ressources";
 import { LiensDeConnexion } from "../../bandeau";
