@@ -71,11 +71,14 @@ async function tabulerJusqua(page: Page, idOuTexte: string) {
 }
 
 /**
- * Le prochain jour dont le quantième et le mois sont égaux (par exemple le 1er janvier) :
+ * Un jour à venir dont le quantième et le mois sont égaux (par exemple le 1er janvier) :
  * il se saisit de la même façon, que le sélecteur de date attende le jour ou le mois en premier.
+ * Il est cherché au-delà des jours des autres scénarios qui réservent, avec lesquels il ne doit
+ * pas entrer en conflit ; une nouvelle tentative le cherche plus loin encore.
  */
 function jourSymetrique() {
-  for (let decalage = 1; decalage < 400; decalage++) {
+  const depart = 60 + 400 * test.info().retry;
+  for (let decalage = depart; decalage < depart + 400; decalage++) {
     const jour = jourAParis(decalage);
     const [annee, mois, quantieme] = jour.valeur.split("-");
     if (mois === quantieme)

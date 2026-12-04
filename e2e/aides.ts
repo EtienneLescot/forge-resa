@@ -1,6 +1,6 @@
 // Les gestes communs aux scénarios E2E. La base de preview peut servir plusieurs fois :
 // chaque compte créé ici a donc une adresse unique.
-import { expect, type Locator, type Page } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 
 export const MOT_DE_PASSE = "correct cheval pile agrafe";
 
@@ -38,6 +38,32 @@ export function jourAParis(decalage: number) {
       year: "numeric",
     }).format(jour),
   };
+}
+
+/**
+ * Les scénarios qui réservent. Ils partagent la base de la preview pendant un passage, et une
+ * ressource ne peut pas être réservée deux fois sur le même créneau : chacun a donc son propre jour.
+ */
+const SCENARIOS_QUI_RESERVENT = [
+  "reservation/reserver-un-creneau",
+  "reservation/reserver-sous-son-compte",
+  "reservation/voir-les-reservations-a-venir-d-une-ressource",
+  "reservation/refuser-un-creneau-qui-chevauche",
+  "reservation/accepter-un-creneau-qui-suit-immediatement",
+  "reservation/accepter-le-meme-creneau-sur-une-autre-ressource",
+  "reservation/departager-deux-reservations-simultanees",
+] as const;
+
+/**
+ * Le jour à venir propre à un scénario qui réserve : demain pour le premier de la liste, puis un
+ * jour de plus par scénario. Une nouvelle tentative du même scénario passe à d'autres jours.
+ */
+export function jourDuScenario(
+  scenario: (typeof SCENARIOS_QUI_RESERVENT)[number],
+) {
+  const rang = SCENARIOS_QUI_RESERVENT.indexOf(scenario);
+  const tentative = test.info().retry;
+  return jourAParis(1 + rang + SCENARIOS_QUI_RESERVENT.length * tentative);
 }
 
 /** Le bandeau du haut de page : nom de la personne connectée, ou liens de connexion. */
@@ -97,13 +123,18 @@ export async function seDeconnecter(page: Page) {
   await attendreVisiteur(page);
 }
 
+/** Ouvre la page d'une ressource depuis l'accueil. */
+export async function ouvrirRessource(page: Page, nom: string) {
+  await page.goto("/");
+  await page.getByRole("link", { name: nom, exact: true }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: nom }),
+  ).toBeVisible();
+}
+
 /** Ouvre la page de la salle Atlas depuis l'accueil. */
 export async function ouvrirAtlas(page: Page) {
-  await page.goto("/");
-  await page.getByRole("link", { name: "Atlas", exact: true }).click();
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Atlas" }),
-  ).toBeVisible();
+  await ouvrirRessource(page, "Atlas");
 }
 
 /** La section « Réserver Atlas » : le formulaire pour une personne connectée, une proposition sinon. */
@@ -111,8 +142,13 @@ export function sectionReserver(page: Page): Locator {
   return page.getByRole("region", { name: "Réserver Atlas" });
 }
 
+/** Le formulaire de réservation d'une ressource, sur sa page. */
+export function formulaireDe(page: Page, nom: string): Locator {
+  return page.getByRole("form", { name: `Réserver ${nom}` });
+}
+
 export function formulaireAtlas(page: Page): Locator {
-  return page.getByRole("form", { name: "Réserver Atlas" });
+  return formulaireDe(page, "Atlas");
 }
 
 export function reservationsAVenir(page: Page): Locator {
@@ -129,4 +165,25 @@ export async function remplirCreneau(
   await formulaire.getByLabel("Jour").fill(creneau.jour);
   await formulaire.getByLabel("Heure de début").fill(creneau.debut);
   await formulaire.getByLabel("Heure de fin").fill(creneau.fin);
+}
+
+/** Remplit et envoie le formulaire de réservation, puis attend la confirmation. */
+export async function reserverEtConfirmer(
+  formulaire: Locator,
+  creneau: { jour: string; debut: string; fin: string },
+) {
+  await remplirCreneau(formulaire, creneau);
+  await formulaire.getByRole("button", { name: "Réserver" }).click();
+  await expect(formulaire.getByRole("status")).toContainText(
+    `de ${creneau.debut} à ${creneau.fin}`,
+  );
+}
+
+/** Le message de refus d'un créneau déjà occupé, pour le créneau occupé donné. */
+export function messageCreneauOccupe(
+  jour: { libelle: string },
+  debut: string,
+  fin: string,
+): string {
+  return `Ce créneau est déjà occupé : ${jour.libelle}, de ${debut} à ${fin}. Choisissez un autre créneau.`;
 }
