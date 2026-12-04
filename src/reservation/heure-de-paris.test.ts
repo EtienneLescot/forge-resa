@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { formaterHeure, formaterJour, instantDeParis } from "./heure-de-paris";
+import {
+  decrireCreneau,
+  formaterHeure,
+  formaterJour,
+  instantDeParis,
+} from "./heure-de-paris";
 
 describe("heure de Paris", () => {
   it("lit un jour et une heure d'hiver à l'heure de Paris", () => {
@@ -40,5 +45,14 @@ describe("heure de Paris", () => {
     const instant = new Date("2026-12-01T23:30:00.000Z");
     expect(formaterJour(instant)).toBe("mercredi 2 décembre 2026");
     expect(formaterHeure(instant)).toBe("00:30");
+  });
+
+  it("décrit un créneau en clair, à l'heure de Paris", () => {
+    expect(
+      decrireCreneau({
+        debut: new Date("2026-07-14T08:00:00.000Z"),
+        fin: new Date("2026-07-14T09:30:00.000Z"),
+      }),
+    ).toBe("mardi 14 juillet 2026, de 10:00 à 11:30");
   });
 });

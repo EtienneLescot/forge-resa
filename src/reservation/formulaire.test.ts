@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { baseDeTest, compteDeTest } from "@/db/test-db";
-import { decrireCreneau, lireValeurs, traiterDemande } from "./formulaire";
+import { lireValeurs, traiterDemande } from "./formulaire";
 import { MOTIFS_DE_REFUS } from "./reservations";
 
 const MAINTENANT = new Date("2026-12-01T08:00:00.000Z");
@@ -53,6 +53,33 @@ describe("formulaire de réservation", () => {
     });
   });
 
+  it("[reservation/refuser-un-creneau-qui-chevauche] refuse un créneau occupé en citant le créneau, et garde les valeurs saisies", async () => {
+    const db = await baseDeTest();
+    const camille = await compteDeTest(db, "Camille");
+    const dominique = await compteDeTest(db, "Dominique");
+    await traiterDemande(
+      db,
+      { ressourceId: "atlas", compte: camille },
+      formulaire(saisie),
+      MAINTENANT,
+    );
+    const valeurs = { ...saisie, debut: "10:30", fin: "11:30" };
+
+    const etat = await traiterDemande(
+      db,
+      { ressourceId: "atlas", compte: dominique },
+      formulaire(valeurs),
+      MAINTENANT,
+    );
+
+    expect(etat).toEqual({
+      statut: "refusee",
+      message:
+        "Ce créneau est déjà occupé : mercredi 2 décembre 2026, de 10:00 à 11:00. Choisissez un autre créneau.",
+      valeurs,
+    });
+  });
+
   it("lit un champ absent ou qui n'est pas du texte comme vide", () => {
     const formData = formulaire({ jour: "2026-12-02" });
     formData.set("fin", new Blob(["11:00"]));
@@ -61,14 +88,5 @@ describe("formulaire de réservation", () => {
       debut: "",
       fin: "",
     });
-  });
-
-  it("décrit un créneau en clair, à l'heure de Paris", () => {
-    expect(
-      decrireCreneau({
-        debut: new Date("2026-07-14T08:00:00.000Z"),
-        fin: new Date("2026-07-14T09:30:00.000Z"),
-      }),
-    ).toBe("mardi 14 juillet 2026, de 10:00 à 11:30");
   });
 });

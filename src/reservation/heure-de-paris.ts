@@ -75,3 +75,8 @@ export function formaterJour(instant: Date): string {
 export function formaterHeure(instant: Date): string {
   return formatHeure.format(instant);
 }
+
+/** Le créneau en clair, par exemple « mercredi 2 décembre 2026, de 10:00 à 11:00 ». */
+export function decrireCreneau(creneau: { debut: Date; fin: Date }): string {
+  return `${formaterJour(creneau.debut)}, de ${formaterHeure(creneau.debut)} à ${formaterHeure(creneau.fin)}`;
+}
